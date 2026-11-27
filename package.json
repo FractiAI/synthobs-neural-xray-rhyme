@@ -1,0 +1,15 @@
+{
+  "name": "synthobs-neural-xray-rhyme",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Neural X-Ray Rhyme · ENGINE_SHELF #58 Soft Story + live-MLP decisive protocol",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FractiAI/synthobs-neural-xray-rhyme.git"
+  },
+  "license": "MIT",
+  "scripts": {
+    "research": "node scripts/run_empirical_pipeline.mjs"
+  }
+}

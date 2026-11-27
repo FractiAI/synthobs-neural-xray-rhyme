@@ -1,0 +1,4187 @@
+{
+  "bootstrap": {
+    "confidence": 0.95,
+    "resamples": 4000,
+    "seed": 20261105
+  },
+  "claims": [
+    {
+      "claim": "Aggregate representation reduction of 84.5%, clearing the 80% gate",
+      "evidence": "Reproduced to every digit at 84.5%. 3 of 3 alternative aggregates fall below the gate: equal weight 74.3%, lossless only 77.0%, without the anti-pattern baseline 55.5%.",
+      "id": "aggregate",
+      "status": "reproduced with a qualification"
+    },
+    {
+      "claim": "Sharing a system prompt across sessions uses less memory",
+      "evidence": "At 1,024 sessions the live heap falls 32.8% against the JSON prediction of 49.5%. A plain object reference reaches 32.9% with no engine.",
+      "id": "memory_shared_prompt",
+      "status": "reproduced with a qualification"
+    },
+    {
+      "claim": "A rhyme stores about 45% less when sessions share a shape and differ in words",
+      "evidence": "True of JSON bytes (45.0%). In the live heap at 1,024 sessions the shipped engine saves 13.2%, and a tighter encoding of the same idea 24.4%, against 28.9% for a plain reference.",
+      "id": "rhyme_bytes",
+      "status": "reproduced with a qualification"
+    },
+    {
+      "claim": "An exact-text cache wins when every session repeats the same words",
+      "evidence": "Reproduced: cache 332 bytes, rhyme 5,867 bytes. The cache is first smaller at 60% duplicates on the tested grid.",
+      "id": "rhyme_vs_cache",
+      "status": "reproduced"
+    },
+    {
+      "claim": "Lower latency from reconstructing a working set",
+      "evidence": "In process, materializing a session takes 1.02× and 1.50× the duplicated store's time for the two workloads, or 1.02× and 1.51× without cloning.",
+      "id": "latency_in_process",
+      "status": "not reproduced"
+    },
+    {
+      "claim": "Real-model prefill speedup of 1.80× (historical, GTX 860M)",
+      "evidence": "Direction reproduced on this host: 1.34× to 3.50× per turn. Decode alone 0.98× to 1.03×; prefill plus decode 1.06× to 1.63×. The tested mechanism is prefix reuse, which a prefix cache already provides. Logits match a full prefill to within 1.4e-4 on distilgpt2, where the check catches a cache built from the wrong prefix. On tiny-gpt2 it does not, so those turns show nothing.",
+      "id": "prefill",
+      "status": "reproduced with a qualification"
+    },
+    {
+      "claim": "Real-model train-step speedup of 1.17× (historical, GTX 860M)",
+      "evidence": "Warmed up and with arms interleaved, this host gives 1.00× to 1.03×, with intervals spanning 0.94× to 1.09×. Both arms perform the same steps per round; the original lab ran one arm first with no warm-up.",
+      "id": "train_step",
+      "status": "not reproduced"
+    },
+    {
+      "claim": "GPU allocation falls 81.4%, from 288.00 to 53.60 MiB",
+      "evidence": "Reproduced to every digit by arithmetic, with no GPU, because the value follows from requested buffer sizes and an assumed 15% delta. It is not a device reading, and no experiment here measures that assumption.",
+      "id": "gpu_allocation",
+      "status": "reproduced with a qualification"
+    },
+    {
+      "claim": "nvidia-smi peak falls 72.8%, from 313 to 85 MiB (historical, GTX 860M)",
+      "evidence": "Needs NVIDIA hardware; the lab reports not_run on this host (nvcuda_unavailable). A real-model analogue is measured here: key-value residency 84.4% on the MPS allocator, 27.3% once weights are counted.",
+      "id": "gpu_device_memory",
+      "status": "not testable on this host"
+    },
+    {
+      "claim": "Host-to-device turn materialization 9.60× faster (historical, GTX 860M)",
+      "evidence": "Needs NVIDIA hardware. The copied payload alone is 9.41× smaller than the conventional one, so the byte count predicts most of the speedup recorded in the stored receipts (9.60×).",
+      "id": "gpu_turn_latency",
+      "status": "not testable on this host"
+    },
+    {
+      "claim": "A DRAM or accelerator memory reduction of 80% for AI serving",
+      "evidence": "Not established by any receipt. Key-value residency alone can exceed that (84.4% here), but counting weights gives 27.3% here and 50.8% on the H100 roofline, and a prefix cache gets the same residency.",
+      "id": "dram_target",
+      "status": "not reproduced"
+    },
+    {
+      "claim": "A four-pillar gate tells a holographic rhyme from a brick wall (Net Zero → ascending octaves)",
+      "evidence": "It refuses a plain wall. Declaring a nesting depth and a drift on a mid-level nest is not enough without a Net Zero (octave 0) root. A Net Zero → ascending-octave cohort passes all four pillars (span [0,1,2]).",
+      "id": "rhyme_gate",
+      "status": "reproduced"
+    },
+    {
+      "claim": "On an H100, a rhyme holds 34.3% less KV memory than a prefix cache when wording differs (simulated)",
+      "evidence": "Measured on distilgpt2, with 12.5% of tokens changed: 14.6% of KV cells repeat, and resuming from the other prompt's cache moves logits by 3.7e+0. The simulation applies a JSON byte fraction of 38.9% to KV memory, and its equivalence check compares lengths.",
+      "id": "h100_rhyme",
+      "status": "not reproduced"
+    },
+    {
+      "claim": "Signature routing, context-fold hooks and an energy proxy",
+      "evidence": "They run and pass: 3 comparisons against 15 for a scan, a fold ratio of 10.0% over 6 retained turns, and depth scaled from 8 to 1. These count comparisons, bytes and joules from assumed constants. None is a memory, latency or energy reading from a device.",
+      "id": "companion_meters",
+      "status": "reproduced with a qualification"
+    },
+    {
+      "claim": "`tiny benchmark` produces receipts on your machine",
+      "evidence": "False before this work: on a host with no GPU it reported a stored laptop receipt as a fresh pass, naming that laptop as the device. Labs now report only what ran in the current invocation, and a regression test pins it. On this host the GPU lab's status is not_run and the suite's verdict is incomplete.",
+      "id": "receipts_on_your_machine",
+      "status": "corrected in this repository"
+    }
+  ],
+  "compression": {
+    "schema": "tiny-footprint-compression-reference/v1",
+    "workloads": [
+      {
+        "baselineBytes": 76020,
+        "baselineGzipBytes": 3141,
+        "gzipReduction": 0.9586819258089976,
+        "key": "B",
+        "tinyBytes": 34859,
+        "tinyGzipBytes": 3141,
+        "tinyReduction": 0.5414496185214417
+      },
+      {
+        "baselineBytes": 1243896,
+        "baselineGzipBytes": 261815,
+        "gzipReduction": 0.789520184967232,
+        "key": "C",
+        "tinyBytes": 219496,
+        "tinyGzipBytes": 57686,
+        "tinyReduction": 0.8235415179404066
+      },
+      {
+        "baselineBytes": 44617,
+        "baselineGzipBytes": 2803,
+        "gzipReduction": 0.9371764125781653,
+        "key": "D",
+        "tinyBytes": 6061,
+        "tinyGzipBytes": 2438,
+        "tinyReduction": 0.8641549185288119
+      },
+      {
+        "baselineBytes": 191496,
+        "baselineGzipBytes": 17512,
+        "gzipReduction": 0.9085516146551365,
+        "key": "F",
+        "tinyBytes": 97926,
+        "tinyGzipBytes": 16997,
+        "tinyReduction": 0.4886263942849981
+      }
+    ],
+    "zlib": "1.3.1-e00f703"
+  },
+  "deterministic": {
+    "baselines": {
+      "conventionalBytes": 1243896,
+      "conventionalToNormalized": 0.8365731540257385,
+      "conventionalToTiny": 0.8235415179404066,
+      "normalizedBytes": 203286,
+      "normalizedToTiny": -0.07973987387227846,
+      "tinyBytes": 219496
+    },
+    "companions": {
+      "K": {
+        "bucketCompares": 3,
+        "linearCompares": 15,
+        "pass": true
+      },
+      "L": {
+        "foldRatio": 0.09961685823754785,
+        "levels": 6,
+        "pass": true
+      },
+      "M": {
+        "baselineDepth": 8,
+        "pass": true,
+        "scaledDepth": 1
+      }
+    },
+    "crossover": {
+      "allEquivalent": true,
+      "cacheFirstSmallerAt": 0.6,
+      "points": [
+        {
+          "cacheBytes": 13424,
+          "duplicateFraction": 0,
+          "equivalent": true,
+          "naiveBytes": 13424,
+          "rhymeBytes": 7385,
+          "smaller": "rhyme"
+        },
+        {
+          "cacheBytes": 12420,
+          "duplicateFraction": 0.1,
+          "equivalent": true,
+          "naiveBytes": 13413,
+          "rhymeBytes": 7257,
+          "smaller": "rhyme"
+        },
+        {
+          "cacheBytes": 11082,
+          "duplicateFraction": 0.2,
+          "equivalent": true,
+          "naiveBytes": 13399,
+          "rhymeBytes": 7123,
+          "smaller": "rhyme"
+        },
+        {
+          "cacheBytes": 9740,
+          "duplicateFraction": 0.3,
+          "equivalent": true,
+          "naiveBytes": 13381,
+          "rhymeBytes": 6949,
+          "smaller": "rhyme"
+        },
+        {
+          "cacheBytes": 8396,
+          "duplicateFraction": 0.4,
+          "equivalent": true,
+          "naiveBytes": 13361,
+          "rhymeBytes": 6809,
+          "smaller": "rhyme"
+        },
+        {
+          "cacheBytes": 7052,
+          "duplicateFraction": 0.5,
+          "equivalent": true,
+          "naiveBytes": 13341,
+          "rhymeBytes": 6619,
+          "smaller": "rhyme"
+        },
+        {
+          "cacheBytes": 5708,
+          "duplicateFraction": 0.6,
+          "equivalent": true,
+          "naiveBytes": 13321,
+          "rhymeBytes": 6479,
+          "smaller": "cache"
+        },
+        {
+          "cacheBytes": 4364,
+          "duplicateFraction": 0.7,
+          "equivalent": true,
+          "naiveBytes": 13301,
+          "rhymeBytes": 6303,
+          "smaller": "cache"
+        },
+        {
+          "cacheBytes": 3020,
+          "duplicateFraction": 0.8,
+          "equivalent": true,
+          "naiveBytes": 13281,
+          "rhymeBytes": 6163,
+          "smaller": "cache"
+        },
+        {
+          "cacheBytes": 1676,
+          "duplicateFraction": 0.9,
+          "equivalent": true,
+          "naiveBytes": 13261,
+          "rhymeBytes": 6057,
+          "smaller": "cache"
+        },
+        {
+          "cacheBytes": 332,
+          "duplicateFraction": 1,
+          "equivalent": true,
+          "naiveBytes": 13241,
+          "rhymeBytes": 5867,
+          "smaller": "cache"
+        }
+      ],
+      "sessions": 40
+    },
+    "exactness": {
+      "B": {
+        "checked": 500,
+        "lossless": true,
+        "matched": 500
+      },
+      "C": {
+        "checked": 600,
+        "lossless": true,
+        "matched": 600
+      },
+      "D": {
+        "checked": 8,
+        "lossless": true,
+        "matched": 8
+      },
+      "E": {
+        "checked": 768,
+        "lossless": false,
+        "matched": 4,
+        "note": "The working set is the closure of one request. Vectors outside it are not represented, so it cannot reconstruct the lattice."
+      },
+      "F": {
+        "checked": 40,
+        "lossless": true,
+        "matched": 40
+      }
+    },
+    "gpuProxy": {
+      "assumedDeltaFraction": 0.15,
+      "atAssumedFraction": {
+        "conventionalMib": 288,
+        "reductionRatio": 0.8138889206780328,
+        "tinyMib": 53.59999084472656
+      },
+      "inputs": {
+        "kvMibPerSession": 4,
+        "sessions": 16,
+        "systemPromptMib": 12,
+        "weightStubMib": 32
+      },
+      "sweep": [
+        {
+          "conventionalMib": 288,
+          "deltaFraction": 0.05,
+          "reductionRatio": 0.8361111217074924,
+          "tinyMib": 47.19999694824219
+        },
+        {
+          "conventionalMib": 288,
+          "deltaFraction": 0.1,
+          "reductionRatio": 0.8250000211927626,
+          "tinyMib": 50.399993896484375
+        },
+        {
+          "conventionalMib": 288,
+          "deltaFraction": 0.15,
+          "reductionRatio": 0.8138889206780328,
+          "tinyMib": 53.59999084472656
+        },
+        {
+          "conventionalMib": 288,
+          "deltaFraction": 0.25,
+          "reductionRatio": 0.7916666666666666,
+          "tinyMib": 60
+        },
+        {
+          "conventionalMib": 288,
+          "deltaFraction": 0.5,
+          "reductionRatio": 0.7361111111111112,
+          "tinyMib": 76
+        },
+        {
+          "conventionalMib": 288,
+          "deltaFraction": 0.75,
+          "reductionRatio": 0.6805555555555556,
+          "tinyMib": 92
+        },
+        {
+          "conventionalMib": 288,
+          "deltaFraction": 1,
+          "reductionRatio": 0.625,
+          "tinyMib": 108
+        }
+      ]
+    },
+    "planSha256": "df8dea398df3886fcbda8d22a44a55b81bfb2caba0cf788423762ab13df57770",
+    "rhymeByteFraction": {
+      "cohortSharedFraction": 0.5039976089068221,
+      "expressionBytes": 6638,
+      "fullBytes": 13383,
+      "sessions": 40,
+      "simulationSharedFraction": 0.38888888888888884
+    },
+    "rhymeGate": {
+      "netZeroOctaveRhyme": {
+        "failed": [],
+        "netZeroRoot": true,
+        "octaveSpan": [
+          0,
+          1,
+          2
+        ],
+        "pass": true
+      },
+      "pillarsReadingDeclaredValues": [
+        "recursive",
+        "self_correcting"
+      ],
+      "plainWall": {
+        "failed": [
+          "self_similar",
+          "self_correcting",
+          "recursive"
+        ],
+        "pass": false
+      },
+      "recursiveRequiresNetZero": true,
+      "wallWithNestedFieldAndDeclaredValues": {
+        "failed": [
+          "recursive"
+        ],
+        "pass": false
+      }
+    },
+    "scaling": {
+      "formula": "R(n) = f (1 - 1/n), f = S / (S + D)",
+      "series": [
+        {
+          "maxAbsoluteError": 0.07317073170731707,
+          "measuredAtLargestN": 0.9430443411149992,
+          "points": [
+            {
+              "baselineBytes": 2542,
+              "measured": -0.07317073170731707,
+              "predicted": 0,
+              "sessions": 1,
+              "sharedFraction": 0.9527930763178599,
+              "tinyBytes": 2728
+            },
+            {
+              "baselineBytes": 5083,
+              "measured": 0.436356482392288,
+              "predicted": 0.47649026165650205,
+              "sessions": 2,
+              "sharedFraction": 0.9529805233130041,
+              "tinyBytes": 2865
+            },
+            {
+              "baselineBytes": 10164,
+              "measured": 0.6912632821723731,
+              "predicted": 0.7148760330578512,
+              "sessions": 4,
+              "sharedFraction": 0.953168044077135,
+              "tinyBytes": 3138
+            },
+            {
+              "baselineBytes": 20327,
+              "measured": 0.8187140256801299,
+              "predicted": 0.8340630688247159,
+              "sessions": 8,
+              "sharedFraction": 0.9532149357996753,
+              "tinyBytes": 3685
+            },
+            {
+              "baselineBytes": 40669,
+              "measured": 0.8820969288647372,
+              "predicted": 0.8933094002803118,
+              "sessions": 16,
+              "sharedFraction": 0.9528633602989992,
+              "tinyBytes": 4795
+            },
+            {
+              "baselineBytes": 81370,
+              "measured": 0.9135799434681087,
+              "predicted": 0.9227233624185818,
+              "sessions": 32,
+              "sharedFraction": 0.9524886321740199,
+              "tinyBytes": 7032
+            },
+            {
+              "baselineBytes": 162768,
+              "measured": 0.9293350044234739,
+              "predicted": 0.9374447065762311,
+              "sessions": 64,
+              "sharedFraction": 0.9523247812837904,
+              "tinyBytes": 11502
+            },
+            {
+              "baselineBytes": 325654,
+              "measured": 0.9369514883895177,
+              "predicted": 0.9445423670521473,
+              "sessions": 128,
+              "sharedFraction": 0.9519797085249989,
+              "tinyBytes": 20532
+            },
+            {
+              "baselineBytes": 651646,
+              "measured": 0.9404400548764207,
+              "predicted": 0.9477691875650276,
+              "sessions": 256,
+              "sharedFraction": 0.9514859294770474,
+              "tinyBytes": 38812
+            },
+            {
+              "baselineBytes": 1303616,
+              "measured": 0.9421930998085326,
+              "predicted": 0.9493915386125975,
+              "sessions": 512,
+              "sharedFraction": 0.9512494476901173,
+              "tinyBytes": 75358
+            },
+            {
+              "baselineBytes": 2607625,
+              "measured": 0.9430443411149992,
+              "predicted": 0.950177268587316,
+              "sessions": 1024,
+              "sharedFraction": 0.9511060831216145,
+              "tinyBytes": 148519
+            }
+          ],
+          "sharedFractionAtLargestN": 0.9511060831216145,
+          "turns": 1
+        },
+        {
+          "maxAbsoluteError": 0.0640275387263339,
+          "measuredAtLargestN": 0.8210367320473984,
+          "points": [
+            {
+              "baselineBytes": 2905,
+              "measured": -0.0640275387263339,
+              "predicted": 0,
+              "sessions": 1,
+              "sharedFraction": 0.8337349397590361,
+              "tinyBytes": 3091
+            },
+            {
+              "baselineBytes": 5808,
+              "measured": 0.3818870523415978,
+              "predicted": 0.41701101928374656,
+              "sessions": 2,
+              "sharedFraction": 0.8340220385674931,
+              "tinyBytes": 3590
+            },
+            {
+              "baselineBytes": 11614,
+              "measured": 0.6049595315997933,
+              "predicted": 0.6256242465989323,
+              "sessions": 4,
+              "sharedFraction": 0.8341656621319098,
+              "tinyBytes": 4588
+            },
+            {
+              "baselineBytes": 23231,
+              "measured": 0.7163703671817829,
+              "predicted": 0.7298006973440662,
+              "sessions": 8,
+              "sharedFraction": 0.8340579398217899,
+              "tinyBytes": 6589
+            },
+            {
+              "baselineBytes": 46525,
+              "measured": 0.7710693175711982,
+              "predicted": 0.7808704997313273,
+              "sessions": 16,
+              "sharedFraction": 0.8329285330467491,
+              "tinyBytes": 10651
+            },
+            {
+              "baselineBytes": 93165,
+              "measured": 0.7979176729458488,
+              "predicted": 0.8059035045349648,
+              "sessions": 32,
+              "sharedFraction": 0.8319003917780282,
+              "tinyBytes": 18827
+            },
+            {
+              "baselineBytes": 186439,
+              "measured": 0.8113431202699006,
+              "predicted": 0.8184231839904741,
+              "sessions": 64,
+              "sharedFraction": 0.8314140281807991,
+              "tinyBytes": 35173
+            },
+            {
+              "baselineBytes": 373297,
+              "measured": 0.8173706191048951,
+              "predicted": 0.8239926921459321,
+              "sessions": 128,
+              "sharedFraction": 0.830480823580152,
+              "tinyBytes": 68175
+            },
+            {
+              "baselineBytes": 747811,
+              "measured": 0.8195038585952867,
+              "predicted": 0.8258904990699522,
+              "sessions": 256,
+              "sharedFraction": 0.8291292853408148,
+              "tinyBytes": 134977
+            },
+            {
+              "baselineBytes": 1496827,
+              "measured": 0.8205744551641573,
+              "predicted": 0.8268437167421486,
+              "sessions": 512,
+              "sharedFraction": 0.8284618062073974,
+              "tinyBytes": 268569
+            },
+            {
+              "baselineBytes": 2995123,
+              "measured": 0.8210367320473984,
+              "predicted": 0.8272468275927233,
+              "sessions": 1024,
+              "sharedFraction": 0.8280554755180338,
+              "tinyBytes": 536017
+            }
+          ],
+          "sharedFractionAtLargestN": 0.8280554755180338,
+          "turns": 5
+        },
+        {
+          "maxAbsoluteError": 0.03918264166842216,
+          "measuredAtLargestN": 0.4954296120363052,
+          "points": [
+            {
+              "baselineBytes": 4747,
+              "measured": -0.03918264166842216,
+              "predicted": 0,
+              "sessions": 1,
+              "sharedFraction": 0.510216979144723,
+              "tinyBytes": 4933
+            },
+            {
+              "baselineBytes": 9496,
+              "measured": 0.2335720303285594,
+              "predicted": 0.2550547598989048,
+              "sessions": 2,
+              "sharedFraction": 0.5101095197978096,
+              "tinyBytes": 7278
+            },
+            {
+              "baselineBytes": 18992,
+              "measured": 0.3699452401010952,
+              "predicted": 0.3825821398483572,
+              "sessions": 4,
+              "sharedFraction": 0.5101095197978096,
+              "tinyBytes": 11966
+            },
+            {
+              "baselineBytes": 37991,
+              "measured": 0.4380511173699034,
+              "predicted": 0.44626358874470273,
+              "sessions": 8,
+              "sharedFraction": 0.510015529993946,
+              "tinyBytes": 21349
+            },
+            {
+              "baselineBytes": 76292,
+              "measured": 0.47021968227337074,
+              "predicted": 0.47619671787343365,
+              "sessions": 16,
+              "sharedFraction": 0.5079431657316625,
+              "tinyBytes": 40418
+            },
+            {
+              "baselineBytes": 153089,
+              "measured": 0.485586815512545,
+              "predicted": 0.49044673359940943,
+              "sessions": 32,
+              "sharedFraction": 0.506267595973584,
+              "tinyBytes": 78751
+            },
+            {
+              "baselineBytes": 306714,
+              "measured": 0.49318257399401394,
+              "predicted": 0.4974862575558989,
+              "sessions": 64,
+              "sharedFraction": 0.505382864818691,
+              "tinyBytes": 155448
+            },
+            {
+              "baselineBytes": 615345,
+              "measured": 0.49585517067661233,
+              "predicted": 0.4998724292876354,
+              "sessions": 128,
+              "sharedFraction": 0.503808432667853,
+              "tinyBytes": 310223
+            },
+            {
+              "baselineBytes": 1236317,
+              "measured": 0.49569325666475506,
+              "predicted": 0.4995563435591357,
+              "sessions": 256,
+              "sharedFraction": 0.5015153880436813,
+              "tinyBytes": 623483
+            },
+            {
+              "baselineBytes": 2478398,
+              "measured": 0.49558545479781696,
+              "predicted": 0.4993717716040765,
+              "sessions": 512,
+              "sharedFraction": 0.500349015775513,
+              "tinyBytes": 1250140
+            },
+            {
+              "baselineBytes": 4963583,
+              "measured": 0.4954296120363052,
+              "predicted": 0.4991769050703897,
+              "sessions": 1024,
+              "sharedFraction": 0.49966485903429037,
+              "tinyBytes": 2504477
+            }
+          ],
+          "sharedFractionAtLargestN": 0.49966485903429037,
+          "turns": 25
+        },
+        {
+          "maxAbsoluteError": 0.013216798124067362,
+          "measuredAtLargestN": 0.1649521615750475,
+          "points": [
+            {
+              "baselineBytes": 14073,
+              "measured": -0.013216798124067362,
+              "predicted": 0,
+              "sessions": 1,
+              "sharedFraction": 0.1721026078305976,
+              "tinyBytes": 14259
+            },
+            {
+              "baselineBytes": 28155,
+              "measured": 0.07877819215059492,
+              "predicted": 0.08602379683892737,
+              "sessions": 2,
+              "sharedFraction": 0.17204759367785474,
+              "tinyBytes": 25937
+            },
+            {
+              "baselineBytes": 56303,
+              "measured": 0.12478908761522477,
+              "predicted": 0.12905173791805052,
+              "sessions": 4,
+              "sharedFraction": 0.17206898389073405,
+              "tinyBytes": 49277
+            },
+            {
+              "baselineBytes": 112606,
+              "measured": 0.14778963820755556,
+              "predicted": 0.1505603609043923,
+              "sessions": 8,
+              "sharedFraction": 0.17206898389073405,
+              "tinyBytes": 95964
+            },
+            {
+              "baselineBytes": 226718,
+              "measured": 0.15823181220723542,
+              "predicted": 0.16024312141073935,
+              "sessions": 16,
+              "sharedFraction": 0.1709259961714553,
+              "tinyBytes": 190844
+            },
+            {
+              "baselineBytes": 455965,
+              "measured": 0.16303444343315826,
+              "predicted": 0.1646661476209797,
+              "sessions": 32,
+              "sharedFraction": 0.16997795883455968,
+              "tinyBytes": 381627
+            },
+            {
+              "baselineBytes": 914475,
+              "measured": 0.16541294185188224,
+              "predicted": 0.16685639301238414,
+              "sessions": 64,
+              "sharedFraction": 0.1695049071871839,
+              "tinyBytes": 763209
+            },
+            {
+              "baselineBytes": 1838586,
+              "measured": 0.16595470649727562,
+              "predicted": 0.16729921798599576,
+              "sessions": 128,
+              "sharedFraction": 0.16861653466305085,
+              "tinyBytes": 1533464
+            },
+            {
+              "baselineBytes": 3704763,
+              "measured": 0.1654178688353344,
+              "predicted": 0.166707020125174,
+              "sessions": 256,
+              "sharedFraction": 0.16736077314527273,
+              "tinyBytes": 3091929
+            },
+            {
+              "baselineBytes": 7437208,
+              "measured": 0.1651504166617365,
+              "predicted": 0.16641218048493467,
+              "sessions": 512,
+              "sharedFraction": 0.1667378403293279,
+              "tinyBytes": 6208950
+            },
+            {
+              "baselineBytes": 14907995,
+              "measured": 0.1649521615750475,
+              "predicted": 0.16619981426073727,
+              "sessions": 1024,
+              "sharedFraction": 0.16636227742228246,
+              "tinyBytes": 12448889
+            }
+          ],
+          "sharedFractionAtLargestN": 0.16636227742228246,
+          "turns": 125
+        }
+      ]
+    },
+    "schema": "tiny-footprint-deterministic/v1",
+    "sensitivity": {
+      "byteShare": [
+        {
+          "key": "B",
+          "share": 0.032533310052459
+        },
+        {
+          "key": "C",
+          "share": 0.5323343099317751
+        },
+        {
+          "key": "D",
+          "share": 0.01909416856893664
+        },
+        {
+          "key": "E",
+          "share": 0.33408611013394207
+        },
+        {
+          "key": "F",
+          "share": 0.08195210131288724
+        }
+      ],
+      "leaveOneOut": [
+        {
+          "clearsTarget": true,
+          "keys": [
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "label": "Without B",
+          "leftOut": "B",
+          "ratio": 0.8551163331802808
+        },
+        {
+          "clearsTarget": true,
+          "keys": [
+            "B",
+            "D",
+            "E",
+            "F"
+          ],
+          "label": "Without C",
+          "leftOut": "C",
+          "ratio": 0.86923697777973
+        },
+        {
+          "clearsTarget": true,
+          "keys": [
+            "B",
+            "C",
+            "E",
+            "F"
+          ],
+          "label": "Without D",
+          "leftOut": "D",
+          "ratio": 0.8445371313640756
+        },
+        {
+          "clearsTarget": false,
+          "keys": [
+            "B",
+            "C",
+            "D",
+            "F"
+          ],
+          "label": "Without E",
+          "leftOut": "E",
+          "ratio": 0.7697073769190677
+        },
+        {
+          "clearsTarget": true,
+          "keys": [
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "label": "Without F",
+          "leftOut": "F",
+          "ratio": 0.8767165178217646
+        }
+      ],
+      "lossless": {
+        "clearsTarget": false,
+        "keys": [
+          "B",
+          "C",
+          "D",
+          "F"
+        ],
+        "label": "Lossless workloads only",
+        "ratio": 0.7697073769190677
+      },
+      "nonStrawman": {
+        "clearsTarget": false,
+        "keys": [
+          "B",
+          "D",
+          "F"
+        ],
+        "label": "Lossless, without the anti-pattern baseline",
+        "ratio": 0.5551703921084922
+      },
+      "published": {
+        "clearsTarget": true,
+        "keys": [
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "label": "All five workloads, byte-weighted",
+        "ratio": 0.8449117166991487
+      },
+      "target": 0.8,
+      "unweightedMean": {
+        "clearsTarget": false,
+        "label": "All five workloads, equal weight",
+        "ratio": 0.7425168969681512
+      }
+    },
+    "sourceFingerprint": {
+      "algorithm": "sha256-of-sorted-file-hashes",
+      "fileCount": 85,
+      "sha256": "5d0c06da1790d2bac0cfb680b356de0c70ffa1ea074f346bea3c3d43980cbc05"
+    },
+    "suite": {
+      "gateway": {
+        "id": "G_gateway_exactness",
+        "pass": true,
+        "primary": {
+          "exactRate": 1,
+          "n": 100,
+          "ok": 100
+        },
+        "title": "Gateway exact reconstruction (primary + validation seeds)",
+        "validation": {
+          "exactRate": 1,
+          "n": 100,
+          "ok": 100
+        }
+      },
+      "illustrative": {
+        "nonWeightCutNeededPct": 94.11764705882354,
+        "pass": true,
+        "reductionPct": 78.69999999999999
+      },
+      "rhyme": {
+        "differingWords": {
+          "cacheBytes": 13424,
+          "cacheVersusNaive": 0,
+          "equivalent": true,
+          "exactTextHits": 0,
+          "naiveBytes": 13424,
+          "netZeroRoot": true,
+          "octaveSpan": [
+            0,
+            1,
+            2
+          ],
+          "phiEgs": 1.618033988749895,
+          "rhymeAuditPass": true,
+          "rhymeBytes": 7385,
+          "rhymeVersusCache": 0.4498659117997616,
+          "rhymeVersusNaive": 0.4498659117997616,
+          "sessions": 40,
+          "shapeHits": 40
+        },
+        "identicalText": {
+          "cacheBytes": 332,
+          "cacheVersusNaive": 0.9749263650781663,
+          "equivalent": true,
+          "exactTextHits": 39,
+          "naiveBytes": 13241,
+          "netZeroRoot": true,
+          "octaveSpan": [
+            0,
+            1,
+            2
+          ],
+          "phiEgs": 1.618033988749895,
+          "rhymeAuditPass": true,
+          "rhymeBytes": 5867,
+          "rhymeVersusCache": -16.67168674698795,
+          "rhymeVersusNaive": 0.5569065780530171,
+          "sessions": 40,
+          "shapeHits": 40
+        }
+      },
+      "workloads": [
+        {
+          "baselineBytes": 76020,
+          "key": "B",
+          "label": "Structured records",
+          "pass": true,
+          "ratio": 0.5414496185214417,
+          "tinyBytes": 34859
+        },
+        {
+          "baselineBytes": 1243896,
+          "key": "C",
+          "label": "Cross-linked graph",
+          "pass": true,
+          "ratio": 0.8235415179404066,
+          "tinyBytes": 219496
+        },
+        {
+          "baselineBytes": 44617,
+          "key": "D",
+          "label": "Eight-node broadcast",
+          "pass": true,
+          "ratio": 0.8641549185288119,
+          "tinyBytes": 6061
+        },
+        {
+          "baselineBytes": 780653,
+          "key": "E",
+          "label": "Selective working set",
+          "pass": true,
+          "ratio": 0.9948120355650975,
+          "tinyBytes": 4050
+        },
+        {
+          "baselineBytes": 191496,
+          "key": "F",
+          "label": "Shared system prompt",
+          "pass": true,
+          "ratio": 0.4886263942849981,
+          "tinyBytes": 97926
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "compression": {
+      "file": "output/data/deterministic/compression.json",
+      "sha256": "c60cf763a42e7008bba90b950ed3a517fcbb16cc158e6f2f0553baf471e55372"
+    },
+    "deterministic": {
+      "file": "output/data/deterministic/results.json",
+      "sha256": "2839b46874da1464d4ac3e4ac88be24b69cfef8a7f1e3cea4f78088432677dab"
+    },
+    "gpuLive": {
+      "file": "output/data/measured/gpu_live.json",
+      "sha256": "febeab912222b97c36f2057bf3c476bcc250e2836f7a7ad0b5c5490a5dbde69c"
+    },
+    "h100": {
+      "file": "output/data/simulation/h100_prefix_cache_sim.json",
+      "sha256": "9927537f919318bf23b25a400fa646ff046489c406e1d8ac386664d4de6229a0"
+    },
+    "heap": {
+      "file": "output/data/measured/heap.json",
+      "sha256": "e404c2ea65d5f9e27eb6135560dabae9c2729d77a30d71b5e01f6de1e390d84f"
+    },
+    "latency": {
+      "file": "output/data/measured/latency.json",
+      "sha256": "26f4d8a0735c6933cf26dda221b3d5fc40f84b7dca2094ddf5a6eaba3c741c12"
+    },
+    "rss": {
+      "file": "output/data/measured/rss.json",
+      "sha256": "71aee15f12378cce83077ffe7686994bc6cbf47014ea832187d527a5d1046daf"
+    },
+    "suiteRun": {
+      "file": "output/data/suite/manifest.json",
+      "sha256": "f7c63279bb60c820bfe8045a526205b0b48397325dfd6ff2ceac51f1a99c5a34"
+    }
+  },
+  "gpuLive": {
+    "detail": "C:\\Windows\\System32\\nvcuda.dll: cannot open shared object file: No such file or directory",
+    "liveRun": false,
+    "ok": false,
+    "planSha256": "df8dea398df3886fcbda8d22a44a55b81bfb2caba0cf788423762ab13df57770",
+    "reason": "nvcuda_unavailable",
+    "sourceFingerprint": {
+      "algorithm": "sha256-of-sorted-file-hashes",
+      "fileCount": 85,
+      "sha256": "5d0c06da1790d2bac0cfb680b356de0c70ffa1ea074f346bea3c3d43980cbc05"
+    },
+    "status": "not_run"
+  },
+  "h100": {
+    "arms": {
+      "naiveRefill": {
+        "fits": true,
+        "kvBytes": 18253611008,
+        "materializeBytes": 18253611008,
+        "materializeSecondsAtPeak": 0.005448839106865671,
+        "residentBytes": 31730442240
+      },
+      "productionPrefixCache": {
+        "exactPrefixHits": 0,
+        "fits": true,
+        "kvBytes": 18253611008,
+        "materializeBytes": 18253611008,
+        "materializeSecondsAtPeak": 0.005448839106865671,
+        "note": "Different wording in organizational slots — exact-prefix cache cannot share across sessions.",
+        "residentBytes": 31730442240
+      },
+      "tinyFootprintRhyme": {
+        "deltaOrgFraction": 0.6111111111111112,
+        "deltaOrgTokensPerSession": 1252,
+        "fits": true,
+        "kvBytes": 11993612288,
+        "materializeBytes": 11993612288,
+        "materializeSecondsAtPeak": 0.0035801827725373135,
+        "residentBytes": 25470443520,
+        "sameResidentSetAsPrefixCache": false,
+        "shareSource": "in-process Rhyming Template encode on 40 differing-word sessions (shared fields stay in template; differing fields become nested deltas). Applied here as an organizational KV residency hypothesis — not a measured transformer KV-cache compression factor on H100.",
+        "sharedOrgFraction": 0.38888888888888884,
+        "suffixTokensPerSession": 128,
+        "templateOrgTokens": 796
+      }
+    },
+    "comparison": {
+      "identicalPrefixTinyVersusPrefixCacheResidentBytes": 0,
+      "measuredClaimableShare": false,
+      "measuredKvReductionVersusPrefixCache": 0.13671875,
+      "peakBandwidthIsAnUpperBound": true,
+      "prefixKvReductionVersusNaive": 0,
+      "prefixMaterializeSpeedupVersusNaive": 1,
+      "tinyKvReductionVersusNaive": 0.34294577205882354,
+      "tinyKvReductionVersusPrefixCache": 0.34294577205882354,
+      "tinyMaterializeSpeedupVersusNaive": 1.5219443958734042,
+      "tinyMaterializeSpeedupVersusPrefixCache": 1.5219443958734042,
+      "tinyVersusPrefixCacheResidentBytes": -6259998720
+    },
+    "derived": {
+      "residentReductionVersusNaive": 0.5075922748941806
+    },
+    "device": {
+      "capacityBytes": 85899345920,
+      "memoryClass": "HBM3",
+      "name": "NVIDIA H100 SXM 80GB",
+      "peakBandwidthBytesPerSec": 3350000000000,
+      "source": "NVIDIA H100 Tensor Core GPU datasheet: 80 GB HBM3, 3.35 TB/s"
+    },
+    "honesty": "Simulation on a published H100 SXM profile. Peak-bandwidth copy time is an upper bound, not a predicted wall clock. On identical exact prefixes, Tiny Footprint matches production prefix-cache residency. On rhyming organization with different wording, prefix cache cannot share. The JSON template/delta fraction (0.388889 shared org / 0.611111 delta org) is a KV residency hypothesis. The measured-cells arm applies matchingCellFraction=0.145833 from real tensors; claimableShare=False until spliced-cache resume is equivalent. Not the in-process 84.5% aggregate pasted onto device memory.",
+    "kind": "simulation",
+    "model": {
+      "dtypeBytes": 2,
+      "headDim": 128,
+      "id": "meta-llama/Llama-2-7b-hf",
+      "kvHeads": 32,
+      "layers": 32,
+      "parameters": 6738415616
+    },
+    "notAMeasurement": true,
+    "ok": true,
+    "simulator": "kv-cache residency roofline · rhyme vs prefix cache",
+    "workload": {
+      "kvBytesPerToken": 524288,
+      "measuredClaimableShare": false,
+      "measuredMatchingCellFraction": 0.14583333333333334,
+      "orgTokens": 2048,
+      "rhymeDeltaOrgFraction": 0.6111111111111112,
+      "rhymeShareSource": "in-process Rhyming Template encode on 40 differing-word sessions (shared fields stay in template; differing fields become nested deltas). Applied here as an organizational KV residency hypothesis — not a measured transformer KV-cache compression factor on H100.",
+      "rhymeSharedOrgFraction": 0.38888888888888884,
+      "sessions": 16,
+      "suffixTokens": 128,
+      "weightBytes": 13476831232
+    },
+    "workloads": {
+      "identicalPrefix": {
+        "arms": {
+          "naiveRefill": {
+            "fits": true,
+            "kvBytes": 18253611008,
+            "materializeBytes": 18253611008,
+            "materializeSecondsAtPeak": 0.005448839106865671,
+            "residentBytes": 31730442240
+          },
+          "productionPrefixCache": {
+            "exactPrefixHits": 15,
+            "fits": true,
+            "kvBytes": 2147483648,
+            "materializeBytes": 2147483648,
+            "materializeSecondsAtPeak": 0.0006410398949253731,
+            "residentBytes": 15624314880
+          },
+          "tinyFootprintRhyme": {
+            "fits": true,
+            "kvBytes": 2147483648,
+            "materializeBytes": 2147483648,
+            "materializeSecondsAtPeak": 0.0006410398949253731,
+            "note": "Identical exact prefix — Tiny Footprint collapses to prefix-cache residency on this workload.",
+            "residentBytes": 15624314880,
+            "sameResidentSetAsPrefixCache": true
+          }
+        },
+        "comparison": {
+          "prefixKvReductionVersusNaive": 0.8823529411764706,
+          "prefixMaterializeSpeedupVersusNaive": 8.5,
+          "tinyKvReductionVersusNaive": 0.8823529411764706,
+          "tinyKvReductionVersusPrefixCache": 0,
+          "tinyMaterializeSpeedupVersusNaive": 8.5,
+          "tinyMaterializeSpeedupVersusPrefixCache": 1,
+          "tinyVersusPrefixCacheResidentBytes": 0
+        },
+        "id": "identicalPrefix",
+        "outputEquivalence": {
+          "checked": "reconstructed token ids equal the original ids",
+          "equivalent": true,
+          "notGeneratedText": true,
+          "sessions": 16
+        },
+        "rhymeDifferentiates": false,
+        "title": "Identical exact system/org prefix across sessions"
+      },
+      "rhymingDifferentWording": {
+        "arms": {
+          "naiveRefill": {
+            "fits": true,
+            "kvBytes": 18253611008,
+            "materializeBytes": 18253611008,
+            "materializeSecondsAtPeak": 0.005448839106865671,
+            "residentBytes": 31730442240
+          },
+          "productionPrefixCache": {
+            "exactPrefixHits": 0,
+            "fits": true,
+            "kvBytes": 18253611008,
+            "materializeBytes": 18253611008,
+            "materializeSecondsAtPeak": 0.005448839106865671,
+            "note": "Different wording in organizational slots — exact-prefix cache cannot share across sessions.",
+            "residentBytes": 31730442240
+          },
+          "tinyFootprintRhyme": {
+            "deltaOrgFraction": 0.6111111111111112,
+            "deltaOrgTokensPerSession": 1252,
+            "fits": true,
+            "kvBytes": 11993612288,
+            "materializeBytes": 11993612288,
+            "materializeSecondsAtPeak": 0.0035801827725373135,
+            "residentBytes": 25470443520,
+            "sameResidentSetAsPrefixCache": false,
+            "shareSource": "in-process Rhyming Template encode on 40 differing-word sessions (shared fields stay in template; differing fields become nested deltas). Applied here as an organizational KV residency hypothesis — not a measured transformer KV-cache compression factor on H100.",
+            "sharedOrgFraction": 0.38888888888888884,
+            "suffixTokensPerSession": 128,
+            "templateOrgTokens": 796
+          }
+        },
+        "comparison": {
+          "prefixKvReductionVersusNaive": 0,
+          "prefixMaterializeSpeedupVersusNaive": 1,
+          "tinyKvReductionVersusNaive": 0.34294577205882354,
+          "tinyKvReductionVersusPrefixCache": 0.34294577205882354,
+          "tinyMaterializeSpeedupVersusNaive": 1.5219443958734042,
+          "tinyMaterializeSpeedupVersusPrefixCache": 1.5219443958734042,
+          "tinyVersusPrefixCacheResidentBytes": -6259998720
+        },
+        "id": "rhymingDifferentWording",
+        "outputEquivalence": {
+          "checked": "template+delta encoding preserves org+suffix length; structural round-trip",
+          "equivalent": true,
+          "notGeneratedText": true,
+          "note": "Originals use unique org tokens; Tiny rebuilds via shared template + deltas (rhyme model), not exact-token identity with naive streams.",
+          "sessions": 16
+        },
+        "rhymeDifferentiates": true,
+        "title": "Same organizational slots, different wording (rhyme differentiates)"
+      },
+      "rhymingKvMeasuredCells": {
+        "arms": {
+          "naiveRefill": {
+            "fits": true,
+            "kvBytes": 18253611008,
+            "materializeBytes": 18253611008,
+            "materializeSecondsAtPeak": 0.005448839106865671,
+            "residentBytes": 31730442240
+          },
+          "productionPrefixCache": {
+            "exactPrefixHits": 0,
+            "fits": true,
+            "kvBytes": 18253611008,
+            "materializeBytes": 18253611008,
+            "materializeSecondsAtPeak": 0.005448839106865671,
+            "note": "Different wording — exact-prefix cache cannot share.",
+            "residentBytes": 31730442240
+          },
+          "tinyFootprintRhymeKv": {
+            "claimableShare": false,
+            "fits": true,
+            "kvBytes": 15758000128,
+            "matchingCellFraction": 0.14583333333333334,
+            "materializeBytes": 15758000128,
+            "materializeSecondsAtPeak": 0.004703880635223881,
+            "residentBytes": 29234831360,
+            "sameResidentSetAsPrefixCache": false,
+            "shareSource": "tiny-footprint-workstation llm lab · distilgpt2 rhymeSharing.matchingCellFraction (slot_every=8). claimableShare=false until resumeFromSplicedCache.equivalent."
+          }
+        },
+        "claimableShare": false,
+        "comparison": {
+          "matchingCellFraction": 0.14583333333333334,
+          "tinyKvReductionVersusNaive": 0.13671875,
+          "tinyKvReductionVersusPrefixCache": 0.13671875
+        },
+        "honesty": "Uses measured matchingCellFraction from real tensors. claimableShare is true only when spliced-cache resume stayed logit-equivalent.",
+        "id": "rhymingKvMeasuredCells",
+        "rhymeDifferentiates": true,
+        "title": "Organizational rhyme-KV using measured matching-cell fraction"
+      }
+    }
+  },
+  "heap": {
+    "childFlags": [
+      "--no-opt",
+      "--no-maglev",
+      "--no-sparkplug",
+      "--single-threaded-gc"
+    ],
+    "controls": {
+      "emptyMaxBytes": 144,
+      "emptyMedianBytes": 144,
+      "knownExpectedBytes": 1600000,
+      "knownMedianBytes": 1600192,
+      "knownRelativeError": 0.00012,
+      "trials": 21
+    },
+    "host": {
+      "arch": "x64",
+      "cpuModel": "Intel(R) Xeon(R) Processor",
+      "logicalCores": 4,
+      "node": "v22.23.4",
+      "platform": "linux",
+      "pointerBytes": 8,
+      "release": "6.12.113+",
+      "totalMemoryBytes": 16780623872,
+      "v8": "12.4.254.21-node.57"
+    },
+    "load": {
+      "end": {
+        "at": "2026-11-26T01:17:33.500Z",
+        "loadAverage": {
+          "fifteen": 0.17,
+          "five": 0.45,
+          "one": 1.12
+        }
+      },
+      "start": {
+        "at": "2026-11-26T01:15:37.564Z",
+        "loadAverage": {
+          "fifteen": 0.03,
+          "five": 0.09,
+          "one": 0.4
+        }
+      }
+    },
+    "rows": [
+      {
+        "buildMsMedian": 0.0730920000000026,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 23040,
+          "high": 23040,
+          "low": 23040,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 360,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 21185,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 21120,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.1597019999999958,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 5904,
+          "high": 5904,
+          "low": 5904,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 92.25,
+        "heapReduction": {
+          "estimate": 0.74375,
+          "high": 0.74375,
+          "low": 0.74375
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 21185,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 21120,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.9136179999999996,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 21192,
+          "high": 21192,
+          "low": 21192,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 331.125,
+        "heapReduction": {
+          "estimate": 0.08020833333333333,
+          "high": 0.08020833333333333,
+          "low": 0.08020833333333333
+        },
+        "jsonReduction": 0.5802690582959642,
+        "n": 21,
+        "representationBytes": 8892,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 21120,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.9169449999999983,
+        "condition": "tiny_compact",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 18632,
+          "high": 18632,
+          "low": 18632,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 291.125,
+        "heapReduction": {
+          "estimate": 0.1913194444444445,
+          "high": 0.1913194444444445,
+          "low": 0.1913194444444445
+        },
+        "jsonReduction": 0.6953032806230823,
+        "n": 21,
+        "representationBytes": 6455,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 21120,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.17944200000000166,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 7056,
+          "high": 7056,
+          "low": 7056,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 110.25,
+        "heapReduction": {
+          "estimate": 0.69375,
+          "high": 0.69375,
+          "low": 0.69375
+        },
+        "jsonReduction": 0.7807882936039651,
+        "n": 21,
+        "representationBytes": 4644,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 21120,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 7.473760999999996,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 7791520,
+          "high": 7791520,
+          "low": 7791520,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 7608.90625,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 4963583,
+        "rssMedianBytes": 0,
+        "sessions": 1024,
+        "wireBytes": 4962558,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 7.694706999999994,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 5229928,
+          "high": 5229928,
+          "low": 5229928,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 5107.3515625,
+        "heapReduction": {
+          "estimate": 0.3287666591371131,
+          "high": 0.3287666591371131,
+          "low": 0.3287666591371131
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 4963583,
+        "rssMedianBytes": 131072,
+        "sessions": 1024,
+        "wireBytes": 4962558,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 12.93392399999999,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 7902248,
+          "high": 7902248,
+          "low": 7902248,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 7717.0390625,
+        "heapReduction": {
+          "estimate": -0.014211347721625467,
+          "high": -0.014211347721625467,
+          "low": -0.014211347721625467
+        },
+        "jsonReduction": -0.013827108361036844,
+        "n": 21,
+        "representationBytes": 5032215,
+        "rssMedianBytes": 131072,
+        "sessions": 1024,
+        "wireBytes": 4962558,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 7.616573000000017,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 5233464,
+          "high": 5233464,
+          "low": 5233464,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 5110.8046875,
+        "heapReduction": {
+          "estimate": 0.3283128324126743,
+          "high": 0.3283128324126743,
+          "low": 0.3283128324126743
+        },
+        "jsonReduction": 0.4954308208405098,
+        "n": 21,
+        "representationBytes": 2504471,
+        "rssMedianBytes": 0,
+        "sessions": 1024,
+        "wireBytes": 4962558,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 1.0523159999999976,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 367640,
+          "high": 367640,
+          "low": 367640,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 359.0234375,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 344886,
+        "rssMedianBytes": 0,
+        "sessions": 1024,
+        "wireBytes": 343861,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 1.7523529999999994,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 261248,
+          "high": 261248,
+          "low": 261248,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 255.125,
+        "heapReduction": {
+          "estimate": 0.28939179632248935,
+          "high": 0.28939179632248935,
+          "low": 0.28939179632248935
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 344886,
+        "rssMedianBytes": 131072,
+        "sessions": 1024,
+        "wireBytes": 343861,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 3.117311000000001,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 478688,
+          "high": 478688,
+          "low": 478688,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 467.46875,
+        "heapReduction": {
+          "estimate": -0.30205635948210197,
+          "high": -0.30205635948210197,
+          "low": -0.30205635948210197
+        },
+        "jsonReduction": -0.1989990895542295,
+        "n": 21,
+        "representationBytes": 413518,
+        "rssMedianBytes": 393216,
+        "sessions": 1024,
+        "wireBytes": 343861,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 15.888266000000002,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 318992,
+          "high": 318992,
+          "low": 318992,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 311.515625,
+        "heapReduction": {
+          "estimate": 0.13232510064193237,
+          "high": 0.13232510064193237,
+          "low": 0.13232510064193237
+        },
+        "jsonReduction": 0.49795294677081703,
+        "n": 21,
+        "representationBytes": 173149,
+        "rssMedianBytes": 0,
+        "sessions": 1024,
+        "wireBytes": 343861,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 15.804979000000003,
+        "condition": "tiny_compact",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 278032,
+          "high": 278032,
+          "low": 278032,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 271.515625,
+        "heapReduction": {
+          "estimate": 0.24373843977804377,
+          "high": 0.24373843977804377,
+          "low": 0.24373843977804377
+        },
+        "jsonReduction": 0.6107931316434996,
+        "n": 21,
+        "representationBytes": 134232,
+        "rssMedianBytes": 0,
+        "sessions": 1024,
+        "wireBytes": 343861,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.3469130000000007,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 10608,
+          "high": 10608,
+          "low": 10608,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 663,
+        "heapReduction": {
+          "estimate": -0.7265625,
+          "high": -0.7265625,
+          "low": -0.7265625
+        },
+        "jsonReduction": 0.3888059701492538,
+        "n": 21,
+        "representationBytes": 3276,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 5343,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.04925300000000021,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 4584,
+          "high": 4584,
+          "low": 4584,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 286.5,
+        "heapReduction": {
+          "estimate": 0.25390625,
+          "high": 0.25390625,
+          "low": 0.25390625
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 5360,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 5343,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.34462299999999857,
+        "condition": "tiny_compact",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 9968,
+          "high": 9968,
+          "low": 9968,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 623,
+        "heapReduction": {
+          "estimate": -0.6223958333333333,
+          "high": -0.6223958333333333,
+          "low": -0.6223958333333333
+        },
+        "jsonReduction": 0.5031716417910448,
+        "n": 21,
+        "representationBytes": 2663,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 5343,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.02539600000000064,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 6144,
+          "high": 6144,
+          "low": 6144,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 384,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 5360,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 5343,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.13495400000000046,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 8328,
+          "high": 8328,
+          "low": 8328,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 520.5,
+        "heapReduction": {
+          "estimate": -0.35546875,
+          "high": -0.35546875,
+          "low": -0.35546875
+        },
+        "jsonReduction": -0.20447761194029845,
+        "n": 21,
+        "representationBytes": 6456,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 5343,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 1.9038479999999964,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 1931552,
+          "high": 1931552,
+          "low": 1931552,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 7545.125,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 1236317,
+        "rssMedianBytes": 131072,
+        "sessions": 256,
+        "wireBytes": 1236060,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 3.318742999999998,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 1959336,
+          "high": 1959336,
+          "low": 1959336,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 7653.65625,
+        "heapReduction": {
+          "estimate": -0.014384287867994283,
+          "high": -0.014384287867994283,
+          "low": -0.014384287867994283
+        },
+        "jsonReduction": -0.013892876988668812,
+        "n": 21,
+        "representationBytes": 1253493,
+        "rssMedianBytes": 0,
+        "sessions": 256,
+        "wireBytes": 1236060,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 1.9798290000000094,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 1296568,
+          "high": 1296568,
+          "low": 1296568,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 5064.71875,
+        "heapReduction": {
+          "estimate": 0.3287428969036298,
+          "high": 0.3287428969036298,
+          "low": 0.3287428969036298
+        },
+        "jsonReduction": 0.4956981097889942,
+        "n": 21,
+        "representationBytes": 623477,
+        "rssMedianBytes": 131072,
+        "sessions": 256,
+        "wireBytes": 1236060,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 1.9055780000000055,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 1293032,
+          "high": 1293032,
+          "low": 1293032,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 5050.90625,
+        "heapReduction": {
+          "estimate": 0.3305735491459717,
+          "high": 0.3305735491459717,
+          "low": 0.3305735491459717
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 1236317,
+        "rssMedianBytes": 131072,
+        "sessions": 256,
+        "wireBytes": 1236060,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 13.640468000000013,
+        "condition": "tiny_compact",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 218312,
+          "high": 218312,
+          "low": 218312,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 213.1953125,
+        "heapReduction": {
+          "estimate": 0.39519060283687946,
+          "high": 0.39519060283687946,
+          "low": 0.39519060283687946
+        },
+        "jsonReduction": 0.7232146808479252,
+        "n": 21,
+        "representationBytes": 93815,
+        "rssMedianBytes": 0,
+        "sessions": 1024,
+        "wireBytes": 337920,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 1.0468449999999976,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 360960,
+          "high": 360960,
+          "low": 360960,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 352.5,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 338945,
+        "rssMedianBytes": 131072,
+        "sessions": 1024,
+        "wireBytes": 337920,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 2.2475000000000023,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 82704,
+          "high": 82704,
+          "low": 82704,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 80.765625,
+        "heapReduction": {
+          "estimate": 0.7708776595744681,
+          "high": 0.7708776595744681,
+          "low": 0.7708776595744681
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 338945,
+        "rssMedianBytes": 0,
+        "sessions": 1024,
+        "wireBytes": 337920,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 13.726878,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 259272,
+          "high": 259272,
+          "low": 259272,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 253.1953125,
+        "heapReduction": {
+          "estimate": 0.28171542553191486,
+          "high": 0.28171542553191486,
+          "low": 0.28171542553191486
+        },
+        "jsonReduction": 0.6083966425231232,
+        "n": 21,
+        "representationBytes": 132732,
+        "rssMedianBytes": 0,
+        "sessions": 1024,
+        "wireBytes": 337920,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 1.6066349999999971,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 91536,
+          "high": 91536,
+          "low": 91536,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 89.390625,
+        "heapReduction": {
+          "estimate": 0.7464095744680851,
+          "high": 0.7464095744680851,
+          "low": 0.7464095744680851
+        },
+        "jsonReduction": 0.7965333608697576,
+        "n": 21,
+        "representationBytes": 68964,
+        "rssMedianBytes": 0,
+        "sessions": 1024,
+        "wireBytes": 337920,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.3286059999999935,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 30408,
+          "high": 30408,
+          "low": 30408,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 475.125,
+        "heapReduction": {
+          "estimate": -0.3197916666666667,
+          "high": -0.3197916666666667,
+          "low": -0.3197916666666667
+        },
+        "jsonReduction": -0.20072618936784292,
+        "n": 21,
+        "representationBytes": 25794,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 21417,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.13118599999999958,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 16488,
+          "high": 16488,
+          "low": 16488,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 257.625,
+        "heapReduction": {
+          "estimate": 0.28437500000000004,
+          "high": 0.28437500000000004,
+          "low": 0.28437500000000004
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 21482,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 21417,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 1.051161999999998,
+        "condition": "tiny_compact",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 22944,
+          "high": 22944,
+          "low": 22944,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 358.5,
+        "heapReduction": {
+          "estimate": 0.004166666666666652,
+          "high": 0.004166666666666652,
+          "low": 0.004166666666666652
+        },
+        "jsonReduction": 0.5853738013220371,
+        "n": 21,
+        "representationBytes": 8907,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 21417,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.07419499999999601,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 23040,
+          "high": 23040,
+          "low": 23040,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 360,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 21482,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 21417,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 1.0681039999999982,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 25504,
+          "high": 25504,
+          "low": 25504,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 398.5,
+        "heapReduction": {
+          "estimate": -0.10694444444444451,
+          "high": -0.10694444444444451,
+          "low": -0.10694444444444451
+        },
+        "jsonReduction": 0.4719299878968438,
+        "n": 21,
+        "representationBytes": 11344,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 21417,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.05622499999999775,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 2064,
+          "high": 2064,
+          "low": 2064,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 129,
+        "heapReduction": {
+          "estimate": 0.6640625,
+          "high": 0.6640625,
+          "low": 0.6640625
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 5297,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 5280,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.3011149999999958,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 9288,
+          "high": 9288,
+          "low": 9288,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 580.5,
+        "heapReduction": {
+          "estimate": -0.51171875,
+          "high": -0.51171875,
+          "low": -0.51171875
+        },
+        "jsonReduction": 0.49027751557485366,
+        "n": 21,
+        "representationBytes": 2700,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 5280,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.09855199999999797,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 2832,
+          "high": 2832,
+          "low": 2832,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 177,
+        "heapReduction": {
+          "estimate": 0.5390625,
+          "high": 0.5390625,
+          "low": 0.5390625
+        },
+        "jsonReduction": 0.7304134415707004,
+        "n": 21,
+        "representationBytes": 1428,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 5280,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.30099100000000334,
+        "condition": "tiny_compact",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 8648,
+          "high": 8648,
+          "low": 8648,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 540.5,
+        "heapReduction": {
+          "estimate": -0.40755208333333326,
+          "high": -0.40755208333333326,
+          "low": -0.40755208333333326
+        },
+        "jsonReduction": 0.6060033981498962,
+        "n": 21,
+        "representationBytes": 2087,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 5280,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.02462500000000034,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 6144,
+          "high": 6144,
+          "low": 6144,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 384,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 5297,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 5280,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 4.045423999999997,
+        "condition": "tiny_compact",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 73632,
+          "high": 73632,
+          "low": 73632,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 287.625,
+        "heapReduction": {
+          "estimate": 0.19727891156462585,
+          "high": 0.19727891156462585,
+          "low": 0.19727891156462585
+        },
+        "jsonReduction": 0.6062650210730416,
+        "n": 21,
+        "representationBytes": 33912,
+        "rssMedianBytes": 0,
+        "sessions": 256,
+        "wireBytes": 85872,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 4.103853999999998,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 83872,
+          "high": 83872,
+          "low": 83872,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 327.625,
+        "heapReduction": {
+          "estimate": 0.08564451421594277,
+          "high": 0.08564451421594277,
+          "low": 0.08564451421594277
+        },
+        "jsonReduction": 0.49326010983524715,
+        "n": 21,
+        "representationBytes": 43645,
+        "rssMedianBytes": 0,
+        "sessions": 256,
+        "wireBytes": 85872,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.9078350000000057,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 119832,
+          "high": 119832,
+          "low": 119832,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 468.09375,
+        "heapReduction": {
+          "estimate": -0.3063840920983778,
+          "high": -0.3063840920983778,
+          "low": -0.3063840920983778
+        },
+        "jsonReduction": -0.19942179753625378,
+        "n": 21,
+        "representationBytes": 103305,
+        "rssMedianBytes": 131072,
+        "sessions": 256,
+        "wireBytes": 85872,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.45583799999999997,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 65208,
+          "high": 65208,
+          "low": 65208,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 254.71875,
+        "heapReduction": {
+          "estimate": 0.2891156462585034,
+          "high": 0.2891156462585034,
+          "low": 0.2891156462585034
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 86129,
+        "rssMedianBytes": 131072,
+        "sessions": 256,
+        "wireBytes": 85872,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.27271499999999804,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 91728,
+          "high": 91728,
+          "low": 91728,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 358.3125,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 86129,
+        "rssMedianBytes": 0,
+        "sessions": 256,
+        "wireBytes": 85872,
+        "workload": "rhyme_differing"
+      },
+      {
+        "buildMsMedian": 0.2690910000000031,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 90624,
+          "high": 90624,
+          "low": 90624,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 354,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 84737,
+        "rssMedianBytes": 0,
+        "sessions": 256,
+        "wireBytes": 84480,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 3.2853970000000032,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 68808,
+          "high": 68808,
+          "low": 68808,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 268.78125,
+        "heapReduction": {
+          "estimate": 0.2407309322033898,
+          "high": 0.2407309322033898,
+          "low": 0.2407309322033898
+        },
+        "jsonReduction": 0.6027709265138015,
+        "n": 21,
+        "representationBytes": 33660,
+        "rssMedianBytes": 0,
+        "sessions": 256,
+        "wireBytes": 84480,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 3.3029609999999963,
+        "condition": "tiny_compact",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 58568,
+          "high": 58568,
+          "low": 58568,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 228.78125,
+        "heapReduction": {
+          "estimate": 0.35372528248587576,
+          "high": 0.35372528248587576,
+          "low": 0.35372528248587576
+        },
+        "jsonReduction": 0.7176322031698077,
+        "n": 21,
+        "representationBytes": 23927,
+        "rssMedianBytes": 0,
+        "sessions": 256,
+        "wireBytes": 84480,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.45749500000000154,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 23952,
+          "high": 23952,
+          "low": 23952,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 93.5625,
+        "heapReduction": {
+          "estimate": 0.7356991525423728,
+          "high": 0.7356991525423728,
+          "low": 0.7356991525423728
+        },
+        "jsonReduction": 0.7933842359299952,
+        "n": 21,
+        "representationBytes": 17508,
+        "rssMedianBytes": 0,
+        "sessions": 256,
+        "wireBytes": 84480,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.5927089999999993,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 21264,
+          "high": 21264,
+          "low": 21264,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 83.0625,
+        "heapReduction": {
+          "estimate": 0.7653601694915254,
+          "high": 0.7653601694915254,
+          "low": 0.7653601694915254
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 84737,
+        "rssMedianBytes": 131072,
+        "sessions": 256,
+        "wireBytes": 84480,
+        "workload": "rhyme_identical"
+      },
+      {
+        "buildMsMedian": 0.17864099999999894,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 85992,
+          "high": 85992,
+          "low": 85992,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 5374.5,
+        "heapReduction": {
+          "estimate": 0.28349553392880944,
+          "high": 0.28349553392880944,
+          "low": 0.28349553392880944
+        },
+        "jsonReduction": 0.47029832747863476,
+        "n": 21,
+        "representationBytes": 40412,
+        "rssMedianBytes": 131072,
+        "sessions": 16,
+        "wireBytes": 76275,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 0.14460100000000153,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 82520,
+          "high": 82520,
+          "low": 82520,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 5157.5,
+        "heapReduction": {
+          "estimate": 0.31242500999866685,
+          "high": 0.31242500999866685,
+          "low": 0.31242500999866685
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 76292,
+        "rssMedianBytes": 131072,
+        "sessions": 16,
+        "wireBytes": 76275,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 0.2764719999999983,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 121880,
+          "high": 121880,
+          "low": 121880,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 7617.5,
+        "heapReduction": {
+          "estimate": -0.015531262498333476,
+          "high": -0.015531262498333476,
+          "low": -0.015531262498333476
+        },
+        "jsonReduction": -0.014365857494888168,
+        "n": 21,
+        "representationBytes": 77388,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 76275,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 0.14073600000000397,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 120016,
+          "high": 120016,
+          "low": 120016,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 7501,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 76292,
+        "rssMedianBytes": 0,
+        "sessions": 16,
+        "wireBytes": 76275,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 0.48949400000000054,
+        "condition": "duplicated",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 475600,
+          "high": 475600,
+          "low": 475600,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 7431.25,
+        "heapReduction": {
+          "estimate": 0,
+          "high": 0,
+          "low": 0
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 306714,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 306649,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 0.5356360000000038,
+        "condition": "tiny",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 321384,
+          "high": 321384,
+          "low": 321384,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 5021.625,
+        "heapReduction": {
+          "estimate": 0.32425567703952907,
+          "high": 0.32425567703952907,
+          "low": 0.32425567703952907
+        },
+        "jsonReduction": 0.4932021361920226,
+        "n": 21,
+        "representationBytes": 155442,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 306649,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 0.9193570000000051,
+        "condition": "exact_cache",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 482648,
+          "high": 482648,
+          "low": 482648,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 7541.375,
+        "heapReduction": {
+          "estimate": -0.014819175777964766,
+          "high": -0.014819175777964766,
+          "low": -0.014819175777964766
+        },
+        "jsonReduction": -0.014058699635491001,
+        "n": 21,
+        "representationBytes": 311026,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 306649,
+        "workload": "ai_context"
+      },
+      {
+        "buildMsMedian": 0.5148709999999994,
+        "condition": "aliased",
+        "heap": {
+          "confidence": 0.95,
+          "estimate": 317848,
+          "high": 317848,
+          "low": 317848,
+          "n": 21,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "heapPerSessionBytes": 4966.375,
+        "heapReduction": {
+          "estimate": 0.331690496215307,
+          "high": 0.331690496215307,
+          "low": 0.331690496215307
+        },
+        "jsonReduction": 0,
+        "n": 21,
+        "representationBytes": 306714,
+        "rssMedianBytes": 0,
+        "sessions": 64,
+        "wireBytes": 306649,
+        "workload": "ai_context"
+      }
+    ],
+    "sourceFingerprint": {
+      "algorithm": "sha256-of-sorted-file-hashes",
+      "fileCount": 85,
+      "sha256": "5d0c06da1790d2bac0cfb680b356de0c70ffa1ea074f346bea3c3d43980cbc05"
+    }
+  },
+  "historical": {
+    "aggregate": {
+      "currentRatio": 0.8449117166991487,
+      "historicalRatio": 0.8449117166991487,
+      "reproduced": true
+    },
+    "allWorkloadsReproduced": true,
+    "device": "NVIDIA GeForce GTX 860M",
+    "gpuAllocation": {
+      "conventionalMib": 288,
+      "derivedReductionRatio": 0.8138889206780328,
+      "historicalReductionRatio": 0.8138889206780328,
+      "reproducedByArithmetic": true,
+      "suiteReductionRatio": 0.8138889206780328,
+      "tinyMib": 53.59999084472656
+    },
+    "gpuMeasured": {
+      "payloadRatio": 9.411771041715987,
+      "smiConventionalPeakMib": 313,
+      "smiReductionRatio": 0.7284345047923323,
+      "smiTinyPeakMib": 85,
+      "suiteTurnSpeedup": 9.595459090396252,
+      "trials": 24,
+      "turnP50MsWith": 4.496699897572398,
+      "turnP50MsWithout": 43.147899908944964,
+      "turnSpeedup": 9.595459090396252
+    },
+    "llmModel": {
+      "id": "sshleifer/tiny-gpt2",
+      "parameterCount": 203228
+    },
+    "realLlm": {
+      "generateP50Speedup": 1.3740576936825732,
+      "nvidiaSmiUsedMib": 265,
+      "prefillP50Speedup": 1.8038584375289872,
+      "trainStepP50Speedup": 1.1702484581235226,
+      "trainSteps": 5,
+      "trials": 3
+    },
+    "receipts": {
+      "gpuLive": {
+        "file": "gpu_live_chat_hbm_lab.json",
+        "sha256": "342904196aaf7514eeaa940a39c454e59fe41757305363fc71d9cb45cd54240e"
+      },
+      "gpuLlm": {
+        "file": "gpu_llm_real_lab.json",
+        "sha256": "b45761cb65fd9699d78307c13111ee32041dd6ecc62a2d4e14457d78550bbb95"
+      },
+      "suite": {
+        "file": "empirical_report.json",
+        "generatedAt": "2026-11-04T21:33:47.826Z",
+        "sha256": "d5b16ee2da2ea07acbd5556fcca2108a5afade48f5662fb8ccb9affdac3fad61"
+      }
+    },
+    "workloads": [
+      {
+        "currentRatio": 0.5414496185214417,
+        "historicalRatio": 0.5414496185214417,
+        "key": "B",
+        "reproduced": true
+      },
+      {
+        "currentRatio": 0.8235415179404066,
+        "historicalRatio": 0.8235415179404066,
+        "key": "C",
+        "reproduced": true
+      },
+      {
+        "currentRatio": 0.8641549185288119,
+        "historicalRatio": 0.8641549185288119,
+        "key": "D",
+        "reproduced": true
+      },
+      {
+        "currentRatio": 0.9948120355650975,
+        "historicalRatio": 0.9948120355650975,
+        "key": "E",
+        "reproduced": true
+      },
+      {
+        "currentRatio": 0.4886263942849981,
+        "historicalRatio": 0.4886263942849981,
+        "key": "F",
+        "reproduced": true
+      }
+    ]
+  },
+  "latency": {
+    "host": {
+      "arch": "x64",
+      "cpuModel": "Intel(R) Xeon(R) Processor",
+      "logicalCores": 4,
+      "node": "v22.23.4",
+      "platform": "linux",
+      "pointerBytes": 8,
+      "release": "6.12.113+",
+      "totalMemoryBytes": 16780623872,
+      "v8": "12.4.254.21-node.57"
+    },
+    "load": {
+      "end": {
+        "at": "2026-11-26T01:17:43.899Z",
+        "loadAverage": {
+          "fifteen": 0.18,
+          "five": 0.47,
+          "one": 1.1
+        }
+      },
+      "start": {
+        "at": "2026-11-26T01:17:33.500Z",
+        "loadAverage": {
+          "fifteen": 0.17,
+          "five": 0.45,
+          "one": 1.12
+        }
+      }
+    },
+    "rows": [
+      {
+        "checkedReconstructions": 960,
+        "condition": "tiny_noclone",
+        "exactReconstructions": 960,
+        "p50Ns": {
+          "confidence": 0.95,
+          "estimate": 8520.59375,
+          "high": 8530.6875,
+          "low": 8504.78125,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "processes": 15,
+        "ratioToDuplicated": {
+          "confidence": 0.95,
+          "estimate": 1.021634786518538,
+          "high": 1.0246454286765423,
+          "low": 1.0183276230943012,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "workload": "ai_context"
+      },
+      {
+        "checkedReconstructions": 960,
+        "condition": "duplicated",
+        "exactReconstructions": 960,
+        "p50Ns": {
+          "confidence": 0.95,
+          "estimate": 8340.15625,
+          "high": 8363.59375,
+          "low": 8314.34375,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "processes": 15,
+        "ratioToDuplicated": {
+          "confidence": 0.95,
+          "estimate": 1,
+          "high": 1.0031045745492542,
+          "low": 0.9969050148642409,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "workload": "ai_context"
+      },
+      {
+        "checkedReconstructions": 960,
+        "condition": "tiny",
+        "exactReconstructions": 960,
+        "p50Ns": {
+          "confidence": 0.95,
+          "estimate": 8537.8125,
+          "high": 8557.375,
+          "low": 8519.09375,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "processes": 15,
+        "ratioToDuplicated": {
+          "confidence": 0.95,
+          "estimate": 1.0236993461603312,
+          "high": 1.0273344588257363,
+          "low": 1.02048658762705,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "workload": "ai_context"
+      },
+      {
+        "checkedReconstructions": 960,
+        "condition": "aliased",
+        "exactReconstructions": 960,
+        "p50Ns": {
+          "confidence": 0.95,
+          "estimate": 8359.09375,
+          "high": 8373.15625,
+          "low": 8348.53125,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "processes": 15,
+        "ratioToDuplicated": {
+          "confidence": 0.95,
+          "estimate": 1.0022706409127526,
+          "high": 1.0052185331082348,
+          "low": 0.9997795850969639,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "workload": "ai_context"
+      },
+      {
+        "checkedReconstructions": 960,
+        "condition": "tiny_noclone",
+        "exactReconstructions": 960,
+        "p50Ns": {
+          "confidence": 0.95,
+          "estimate": 921.25,
+          "high": 963.46875,
+          "low": 917.3125,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "processes": 15,
+        "ratioToDuplicated": {
+          "confidence": 0.95,
+          "estimate": 1.508391322144904,
+          "high": 1.5775173966434712,
+          "low": 1.4826949930181528,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "workload": "rhyme_differing"
+      },
+      {
+        "checkedReconstructions": 960,
+        "condition": "tiny",
+        "exactReconstructions": 960,
+        "p50Ns": {
+          "confidence": 0.95,
+          "estimate": 916,
+          "high": 918.71875,
+          "low": 902.3125,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "processes": 15,
+        "ratioToDuplicated": {
+          "confidence": 0.95,
+          "estimate": 1.4997953336062217,
+          "high": 1.55600382206179,
+          "low": 1.4630460801915022,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "workload": "rhyme_differing"
+      },
+      {
+        "checkedReconstructions": 960,
+        "condition": "duplicated",
+        "exactReconstructions": 960,
+        "p50Ns": {
+          "confidence": 0.95,
+          "estimate": 610.75,
+          "high": 626.625,
+          "low": 588.6875,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "processes": 15,
+        "ratioToDuplicated": {
+          "confidence": 0.95,
+          "estimate": 1,
+          "high": 1.0389768574908649,
+          "low": 0.9624853458382181,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "workload": "rhyme_differing"
+      },
+      {
+        "checkedReconstructions": 960,
+        "condition": "aliased",
+        "exactReconstructions": 960,
+        "p50Ns": {
+          "confidence": 0.95,
+          "estimate": 630.6875,
+          "high": 641.875,
+          "low": 607.03125,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "processes": 15,
+        "ratioToDuplicated": {
+          "confidence": 0.95,
+          "estimate": 1.0326442898076136,
+          "high": 1.0774163031481578,
+          "low": 0.9908252204495642,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "workload": "rhyme_differing"
+      }
+    ],
+    "sourceFingerprint": {
+      "algorithm": "sha256-of-sorted-file-hashes",
+      "fileCount": 85,
+      "sha256": "5d0c06da1790d2bac0cfb680b356de0c70ffa1ea074f346bea3c3d43980cbc05"
+    }
+  },
+  "llm": [
+    {
+      "backend": "cpu",
+      "decodeBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 1.0213280572501666,
+          "high": 1.0809591601517217,
+          "low": 0.972891038149345,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 647.1601659432054,
+          "high": 679.38012490049,
+          "low": 613.1124149542302,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 660.9628350124694,
+          "high": 697.4460411001928,
+          "low": 641.7836679611355,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "device": "Apple M4 Pro",
+      "endToEndBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 1.627953952041945,
+          "high": 1.724596405734723,
+          "low": 1.5646482749086943,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 943.8405792461708,
+          "high": 982.028373866342,
+          "low": 900.5349580547772,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 1536.5290010813624,
+          "high": 1641.0652910126373,
+          "low": 1494.1983728203923,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "equivalence": {
+        "checked": "last-position logits and greedy tokens, without versus with the shared prefix",
+        "control": {
+          "detected": true,
+          "kind": "cache built from the prefix in reverse token order",
+          "tokenSequencesEqual": 15,
+          "worstLogitAbsDifference": 3.0930099487304688
+        },
+        "equivalent": true,
+        "logitTolerance": 0.05,
+        "newTokens": 8,
+        "tokenSequencesEqual": 16,
+        "turns": 16,
+        "worstLogitAbsDifference": 0
+      },
+      "load": {
+        "end": {
+          "at": "2026-11-04T23:38:57.852460+00:00",
+          "loadAverage": {
+            "fifteen": 10.6455078125,
+            "five": 10.60986328125,
+            "one": 18.70654296875
+          }
+        },
+        "start": {
+          "at": "2026-11-04T23:37:43.669284+00:00",
+          "loadAverage": {
+            "fifteen": 9.80859375,
+            "five": 7.8369140625,
+            "one": 5.830078125
+          }
+        }
+      },
+      "model": {
+        "dtype": "float32",
+        "headDim": 64,
+        "heads": 12,
+        "id": "distilbert/distilgpt2",
+        "layers": 6,
+        "parameterCount": 81912576,
+        "revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa"
+      },
+      "prefillBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 2.916638123824431,
+          "high": 3.1311895686861533,
+          "low": 2.850400315007814,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 299.41637290176004,
+          "high": 308.323793055024,
+          "low": 288.75895898090675,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 873.2892081025057,
+          "high": 947.6490401430055,
+          "low": 870.5608750460669,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "prefillCall": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 3.5009579994691222,
+          "high": 3.6569284079363595,
+          "low": 3.3623894135843937,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 15.201291476842016,
+          "high": 15.999937517335638,
+          "low": 14.748062007129192,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 53.219082998111844,
+          "high": 54.77483352296986,
+          "low": 52.816978975897655,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "residency": {
+        "concatWorstAbsDifference": 0,
+        "duplicated": {
+          "deviceAllocatedBytes": null,
+          "formulaBytes": 157188096,
+          "logicalBytes": 157188096
+        },
+        "kvBytesPerTokenFormula": 36864,
+        "materializeMs": {
+          "maxMs": 4.689749970566481,
+          "meanMs": 1.575747435708763,
+          "minMs": 0.46958401799201965,
+          "n": 16,
+          "p50Ms": 0.856020487844944,
+          "p95Ms": 4.151583998464048
+        },
+        "prefixTokens": 512,
+        "reduction": {
+          "device": null,
+          "logical": 0.8405253283302063,
+          "predicted": 0.8405253283302063
+        },
+        "sessions": 8,
+        "shared": {
+          "deviceAllocatedBytes": null,
+          "formulaBytes": 25067520,
+          "logicalBytes": 25067520
+        },
+        "suffixTokens": 21
+      },
+      "rhymeSharing": {
+        "changedTokens": 64,
+        "kind": "every 8th prefix token replaced by its neighbor",
+        "layers": 6,
+        "layersWithAnyMatch": 1,
+        "matchingCellFraction": 0.14583333333333334,
+        "matchingPositionsByLayer": [
+          448,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "positions": 512,
+        "relativeTolerance": 0.01,
+        "resumeFromRhymingCache": {
+          "equivalent": false,
+          "tokenSequencesEqual": 16,
+          "turns": 16,
+          "worstLogitAbsDifference": 3.7163162231445312
+        }
+      },
+      "run": "distilbert-distilgpt2-cpu",
+      "software": {
+        "python": "3.13.17",
+        "torch": "2.15.0",
+        "transformers": "5.22.1"
+      },
+      "status": "pass",
+      "trainingInterval": null,
+      "trainingSpeedup": null,
+      "trainingSteps": 0,
+      "withWeights": {
+        "duplicatedBytes": 484838400,
+        "reduction": 0.27250435609060664,
+        "sharedBytes": 352717824,
+        "weightBytes": 327650304
+      },
+      "workload": {
+        "newTokens": 8,
+        "prefixTokens": 512,
+        "seed": 20261103,
+        "sessions": 8,
+        "suffixTokens": 21,
+        "trainSteps": 0,
+        "trials": 15,
+        "userTurns": 2,
+        "warmup": 2
+      }
+    },
+    {
+      "backend": "mps",
+      "decodeBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 0.9783874678777471,
+          "high": 1.199708396055408,
+          "low": 0.8578645531393279,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 408.1080401665531,
+          "high": 448.797830962576,
+          "low": 362.0402091764845,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 399.2877920391038,
+          "high": 464.5623759715818,
+          "low": 362.50966700026765,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "device": "Apple M4 Pro",
+      "endToEndBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 1.3969038948160653,
+          "high": 1.6608417079689612,
+          "low": 1.2557863625859953,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 548.7913311226293,
+          "high": 601.9433299079537,
+          "low": 488.7688341550529,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 766.6087478864938,
+          "high": 855.38887581788,
+          "low": 726.0459158569574,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "equivalence": {
+        "checked": "last-position logits and greedy tokens, without versus with the shared prefix",
+        "control": {
+          "detected": true,
+          "kind": "cache built from the prefix in reverse token order",
+          "tokenSequencesEqual": 15,
+          "worstLogitAbsDifference": 3.0928955078125
+        },
+        "equivalent": true,
+        "logitTolerance": 0.05,
+        "newTokens": 8,
+        "tokenSequencesEqual": 16,
+        "turns": 16,
+        "worstLogitAbsDifference": 0.0001373291015625
+      },
+      "load": {
+        "end": {
+          "at": "2026-11-04T23:37:43.606767+00:00",
+          "loadAverage": {
+            "fifteen": 9.80859375,
+            "five": 7.8369140625,
+            "one": 5.830078125
+          }
+        },
+        "start": {
+          "at": "2026-11-04T23:36:37.740900+00:00",
+          "loadAverage": {
+            "fifteen": 10.1171875,
+            "five": 8.2802734375,
+            "one": 4.7705078125
+          }
+        }
+      },
+      "model": {
+        "dtype": "float32",
+        "headDim": 64,
+        "heads": 12,
+        "id": "distilbert/distilgpt2",
+        "layers": 6,
+        "parameterCount": 81912576,
+        "revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa"
+      },
+      "prefillBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 2.6109778449956362,
+          "high": 2.9729408076425368,
+          "low": 2.4410358868587285,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 140.68329095607623,
+          "high": 153.14549894537777,
+          "low": 127.39341607084498,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 367.32095584739,
+          "high": 389.85508121550083,
+          "low": 361.86433606781065,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "prefillCall": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 3.3119578289279135,
+          "high": 3.557078094837046,
+          "low": 2.902435874356207,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 6.8864164932165295,
+          "high": 7.858061988372356,
+          "low": 6.654250028077513,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 22.807521017966792,
+          "high": 24.181021028198302,
+          "low": 22.4607914860826,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "residency": {
+        "concatWorstAbsDifference": 0.000019788742065429688,
+        "duplicated": {
+          "deviceAllocatedBytes": 161616128,
+          "formulaBytes": 157188096,
+          "logicalBytes": 157188096
+        },
+        "kvBytesPerTokenFormula": 36864,
+        "materializeMs": {
+          "maxMs": 0.9623750229366124,
+          "meanMs": 0.3960728136007674,
+          "minMs": 0.32291701063513756,
+          "n": 16,
+          "p50Ms": 0.35147901508025825,
+          "p95Ms": 0.4527089768089354
+        },
+        "prefixTokens": 512,
+        "reduction": {
+          "device": 0.843880927527233,
+          "logical": 0.8405253283302063,
+          "predicted": 0.8405253283302063
+        },
+        "sessions": 8,
+        "shared": {
+          "deviceAllocatedBytes": 25231360,
+          "formulaBytes": 25067520,
+          "logicalBytes": 25067520
+        },
+        "suffixTokens": 21
+      },
+      "rhymeSharing": {
+        "changedTokens": 64,
+        "kind": "every 8th prefix token replaced by its neighbor",
+        "layers": 6,
+        "layersWithAnyMatch": 1,
+        "matchingCellFraction": 0.14583333333333334,
+        "matchingPositionsByLayer": [
+          448,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "positions": 512,
+        "relativeTolerance": 0.01,
+        "resumeFromRhymingCache": {
+          "equivalent": false,
+          "tokenSequencesEqual": 16,
+          "turns": 16,
+          "worstLogitAbsDifference": 3.7163314819335938
+        }
+      },
+      "run": "distilbert-distilgpt2-mps",
+      "software": {
+        "python": "3.13.17",
+        "torch": "2.15.0",
+        "transformers": "5.22.1"
+      },
+      "status": "pass",
+      "trainingInterval": null,
+      "trainingSpeedup": null,
+      "trainingSteps": 0,
+      "withWeights": {
+        "duplicatedBytes": 484838400,
+        "reduction": 0.27250435609060664,
+        "sharedBytes": 352717824,
+        "weightBytes": 327650304
+      },
+      "workload": {
+        "newTokens": 8,
+        "prefixTokens": 512,
+        "seed": 20261103,
+        "sessions": 8,
+        "suffixTokens": 21,
+        "trainSteps": 0,
+        "trials": 15,
+        "userTurns": 2,
+        "warmup": 2
+      }
+    },
+    {
+      "backend": "cpu",
+      "decodeBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 1.0326469073683084,
+          "high": 1.0872568196765307,
+          "low": 0.9397514126436775,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 57.12887295521796,
+          "high": 62.530375085771084,
+          "low": 55.25824910728261,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 58.99395397864282,
+          "high": 61.225999088492244,
+          "low": 57.99462407594547,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "device": "Apple M4 Pro",
+      "endToEndBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 1.27195881015326,
+          "high": 1.3420937511120299,
+          "low": 1.1840648951366601,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 72.26492022164166,
+          "high": 78.25287414016202,
+          "low": 69.15858620777726,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 91.91800194093958,
+          "high": 94.65358208399266,
+          "low": 90.12070787139237,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "equivalence": {
+        "checked": "last-position logits and greedy tokens, without versus with the shared prefix",
+        "control": {
+          "detected": false,
+          "kind": "cache built from the prefix in reverse token order",
+          "tokenSequencesEqual": 16,
+          "worstLogitAbsDifference": 0.000019431114196777344
+        },
+        "equivalent": true,
+        "logitTolerance": 0.05,
+        "newTokens": 8,
+        "tokenSequencesEqual": 16,
+        "turns": 16,
+        "worstLogitAbsDifference": 0
+      },
+      "load": {
+        "end": {
+          "at": "2026-11-04T23:36:37.737382+00:00",
+          "loadAverage": {
+            "fifteen": 10.1171875,
+            "five": 8.2802734375,
+            "one": 4.7705078125
+          }
+        },
+        "start": {
+          "at": "2026-11-04T23:35:51.172164+00:00",
+          "loadAverage": {
+            "fifteen": 10.45263671875,
+            "five": 8.98193359375,
+            "one": 5.732421875
+          }
+        }
+      },
+      "model": {
+        "dtype": "float32",
+        "headDim": 1,
+        "heads": 2,
+        "id": "sshleifer/tiny-gpt2",
+        "layers": 2,
+        "parameterCount": 102714,
+        "revision": "5f91d94bd9cd7190a9f3216ff93cd1dd95f2c7be"
+      },
+      "prefillBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 2.2884832600548357,
+          "high": 2.416283821168756,
+          "low": 2.1465574608186966,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 14.444792992435396,
+          "high": 15.445957949850708,
+          "low": 14.068251242861152,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 33.0566669581458,
+          "high": 35.53079004632309,
+          "low": 32.19133510719985,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "prefillCall": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 2.664767511869351,
+          "high": 2.8219474501744597,
+          "low": 2.5816840088395363,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 0.7602289842907339,
+          "high": 0.7841665355954319,
+          "low": 0.7307085033971816,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 2.0258334989193827,
+          "high": 2.135416987584904,
+          "low": 1.996250037336722,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "residency": {
+        "concatWorstAbsDifference": 0,
+        "duplicated": {
+          "deviceAllocatedBytes": null,
+          "formulaBytes": 70912,
+          "logicalBytes": 70912
+        },
+        "kvBytesPerTokenFormula": 32,
+        "materializeMs": {
+          "maxMs": 0.033791991882026196,
+          "meanMs": 0.005260368197923526,
+          "minMs": 0.0029579969123005867,
+          "n": 16,
+          "p50Ms": 0.0030624796636402607,
+          "p95Ms": 0.006624963134527206
+        },
+        "prefixTokens": 256,
+        "reduction": {
+          "device": null,
+          "logical": 0.8086642599277978,
+          "predicted": 0.8086642599277978
+        },
+        "sessions": 8,
+        "shared": {
+          "deviceAllocatedBytes": null,
+          "formulaBytes": 13568,
+          "logicalBytes": 13568
+        },
+        "suffixTokens": 21
+      },
+      "rhymeSharing": {
+        "changedTokens": 32,
+        "kind": "every 8th prefix token replaced by its neighbor",
+        "layers": 2,
+        "layersWithAnyMatch": 2,
+        "matchingCellFraction": 0.8671875,
+        "matchingPositionsByLayer": [
+          224,
+          220
+        ],
+        "positions": 256,
+        "relativeTolerance": 0.01,
+        "resumeFromRhymingCache": {
+          "equivalent": true,
+          "tokenSequencesEqual": 16,
+          "turns": 16,
+          "worstLogitAbsDifference": 0.000002346932888031006
+        }
+      },
+      "run": "sshleifer-tiny-gpt2-cpu",
+      "software": {
+        "python": "3.13.17",
+        "torch": "2.15.0",
+        "transformers": "5.22.1"
+      },
+      "status": "pass",
+      "trainingInterval": {
+        "confidence": 0.95,
+        "estimate": 1.0256891850535064,
+        "high": 1.0935149339356933,
+        "low": 0.9357161975969961,
+        "resamples": 4000,
+        "seed": 20261105
+      },
+      "trainingSpeedup": 1.0256891850535064,
+      "trainingSteps": 60,
+      "withWeights": {
+        "duplicatedBytes": 481768,
+        "reduction": 0.11902824596071138,
+        "sharedBytes": 424424,
+        "weightBytes": 410856
+      },
+      "workload": {
+        "newTokens": 8,
+        "prefixTokens": 256,
+        "seed": 20261103,
+        "sessions": 8,
+        "suffixTokens": 21,
+        "trainSteps": 60,
+        "trials": 15,
+        "userTurns": 2,
+        "warmup": 2
+      }
+    },
+    {
+      "backend": "mps",
+      "decodeBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 1.0007763418467344,
+          "high": 1.1666162550276347,
+          "low": 0.8531831266936112,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 99.55912589794025,
+          "high": 106.4008729881607,
+          "low": 88.81891804048792,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 99.63641781359911,
+          "high": 104.93362502893433,
+          "low": 87.53275097114965,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "device": "Apple M4 Pro",
+      "endToEndBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 1.0561892360858687,
+          "high": 1.2178300869048233,
+          "low": 0.9016073370341985,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 120.28108077356592,
+          "high": 128.04445577785373,
+          "low": 108.57021203264594,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 127.03958281781524,
+          "high": 132.87479511927813,
+          "low": 112.02820792095736,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "equivalence": {
+        "checked": "last-position logits and greedy tokens, without versus with the shared prefix",
+        "control": {
+          "detected": false,
+          "kind": "cache built from the prefix in reverse token order",
+          "tokenSequencesEqual": 16,
+          "worstLogitAbsDifference": 0.000019431114196777344
+        },
+        "equivalent": true,
+        "logitTolerance": 0.05,
+        "newTokens": 8,
+        "tokenSequencesEqual": 16,
+        "turns": 16,
+        "worstLogitAbsDifference": 0
+      },
+      "load": {
+        "end": {
+          "at": "2026-11-04T23:35:51.170459+00:00",
+          "loadAverage": {
+            "fifteen": 10.45263671875,
+            "five": 8.98193359375,
+            "one": 5.732421875
+          }
+        },
+        "start": {
+          "at": "2026-11-04T23:34:11.010154+00:00",
+          "loadAverage": {
+            "fifteen": 11.1103515625,
+            "five": 10.47412109375,
+            "one": 7.31201171875
+          }
+        }
+      },
+      "model": {
+        "dtype": "float32",
+        "headDim": 1,
+        "heads": 2,
+        "id": "sshleifer/tiny-gpt2",
+        "layers": 2,
+        "parameterCount": 102714,
+        "revision": "5f91d94bd9cd7190a9f3216ff93cd1dd95f2c7be"
+      },
+      "prefillBatch": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 1.2699212080262567,
+          "high": 1.43477721177783,
+          "low": 1.1317653453139365,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 20.72195487562567,
+          "high": 22.58116699522361,
+          "low": 19.570751930586994,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 26.31524996832013,
+          "high": 28.411997889634222,
+          "low": 24.59787594852969,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "prefillCall": {
+        "speedup": {
+          "confidence": 0.95,
+          "estimate": 1.33778725644082,
+          "high": 1.584179101271478,
+          "low": 1.2015311726876177,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withMs": {
+          "confidence": 0.95,
+          "estimate": 1.205270498758182,
+          "high": 1.2699794897343963,
+          "low": 1.0798329894896597,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "withoutMs": {
+          "confidence": 0.95,
+          "estimate": 1.6123955138027668,
+          "high": 1.7662504978943616,
+          "low": 1.5165210061240941,
+          "n": 15,
+          "resamples": 4000,
+          "seed": 20261105
+        }
+      },
+      "residency": {
+        "concatWorstAbsDifference": 0,
+        "duplicated": {
+          "deviceAllocatedBytes": 76032,
+          "formulaBytes": 70912,
+          "logicalBytes": 70912
+        },
+        "kvBytesPerTokenFormula": 32,
+        "materializeMs": {
+          "maxMs": 0.7773329853080213,
+          "meanMs": 0.3988750577264,
+          "minMs": 0.13929198030382395,
+          "n": 16,
+          "p50Ms": 0.4631875199265778,
+          "p95Ms": 0.600875006057322
+        },
+        "prefixTokens": 256,
+        "reduction": {
+          "device": 0.7845117845117845,
+          "logical": 0.8086642599277978,
+          "predicted": 0.8086642599277978
+        },
+        "sessions": 8,
+        "shared": {
+          "deviceAllocatedBytes": 16384,
+          "formulaBytes": 13568,
+          "logicalBytes": 13568
+        },
+        "suffixTokens": 21
+      },
+      "rhymeSharing": {
+        "changedTokens": 32,
+        "kind": "every 8th prefix token replaced by its neighbor",
+        "layers": 2,
+        "layersWithAnyMatch": 2,
+        "matchingCellFraction": 0.8671875,
+        "matchingPositionsByLayer": [
+          224,
+          220
+        ],
+        "positions": 256,
+        "relativeTolerance": 0.01,
+        "resumeFromRhymingCache": {
+          "equivalent": true,
+          "tokenSequencesEqual": 16,
+          "turns": 16,
+          "worstLogitAbsDifference": 0.0000023171305656433105
+        }
+      },
+      "run": "sshleifer-tiny-gpt2-mps",
+      "software": {
+        "python": "3.13.17",
+        "torch": "2.15.0",
+        "transformers": "5.22.1"
+      },
+      "status": "pass",
+      "trainingInterval": {
+        "confidence": 0.95,
+        "estimate": 0.9995277205259697,
+        "high": 1.0296334930430298,
+        "low": 0.9628516756183603,
+        "resamples": 4000,
+        "seed": 20261105
+      },
+      "trainingSpeedup": 0.9995277205259697,
+      "trainingSteps": 60,
+      "withWeights": {
+        "duplicatedBytes": 481768,
+        "reduction": 0.11902824596071138,
+        "sharedBytes": 424424,
+        "weightBytes": 410856
+      },
+      "workload": {
+        "newTokens": 8,
+        "prefixTokens": 256,
+        "seed": 20261103,
+        "sessions": 8,
+        "suffixTokens": 21,
+        "trainSteps": 60,
+        "trials": 15,
+        "userTurns": 2,
+        "warmup": 2
+      }
+    }
+  ],
+  "rss": {
+    "host": {
+      "arch": "x64",
+      "cpuModel": "Intel(R) Xeon(R) Processor",
+      "logicalCores": 4,
+      "node": "v22.23.4",
+      "platform": "linux",
+      "pointerBytes": 8,
+      "release": "6.12.113+",
+      "totalMemoryBytes": 16780623872,
+      "v8": "12.4.254.21-node.57"
+    },
+    "load": {
+      "end": {
+        "at": "2026-11-26T01:17:58.415Z",
+        "loadAverage": {
+          "fifteen": 0.2,
+          "five": 0.52,
+          "one": 1.15
+        }
+      },
+      "start": {
+        "at": "2026-11-26T01:17:43.899Z",
+        "loadAverage": {
+          "fifteen": 0.18,
+          "five": 0.47,
+          "one": 1.1
+        }
+      }
+    },
+    "rows": [
+      {
+        "condition": "aliased",
+        "heapMedianBytes": 86591872,
+        "heapReduction": 0.3214564635066033,
+        "n": 11,
+        "peakRssMedianBytes": 254566400,
+        "rss": {
+          "confidence": 0.95,
+          "estimate": 117305344,
+          "high": 117460992,
+          "low": 117088256,
+          "n": 11,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "rssReduction": {
+          "estimate": 0.25670905787697895,
+          "high": 0.2590845471981753,
+          "low": 0.2553246753246753
+        },
+        "sessions": 16384
+      },
+      {
+        "condition": "tiny",
+        "heapMedianBytes": 86608600,
+        "heapReduction": 0.3213253810387423,
+        "n": 11,
+        "peakRssMedianBytes": 254808064,
+        "rss": {
+          "confidence": 0.95,
+          "estimate": 117628928,
+          "high": 117694464,
+          "low": 117518336,
+          "n": 11,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "rssReduction": {
+          "estimate": 0.2546587075006489,
+          "high": 0.2564149038088087,
+          "low": 0.25381818181818183
+        },
+        "sessions": 16384
+      },
+      {
+        "condition": "duplicated",
+        "heapMedianBytes": 127614320,
+        "heapReduction": 0,
+        "n": 11,
+        "peakRssMedianBytes": 295104512,
+        "rss": {
+          "confidence": 0.95,
+          "estimate": 157818880,
+          "high": 158191616,
+          "low": 157696000,
+          "n": 11,
+          "resamples": 4000,
+          "seed": 20261105
+        },
+        "rssReduction": {
+          "estimate": 0,
+          "high": 0.0023562310660003583,
+          "low": -0.002361796003114369
+        },
+        "sessions": 16384
+      }
+    ]
+  },
+  "schema": "tiny-footprint-analysis-summary/v1",
+  "seeds": {
+    "bootstrap": 20261105,
+    "orderShuffle": 20261104,
+    "primary": 20261103,
+    "validation": 202611032
+  },
+  "suiteRun": {
+    "aggregateReduction": 0.8449117166991487,
+    "enginePinRecommended": false,
+    "engineShelfSlot": 52,
+    "n_fail": 0,
+    "n_not_run": 3,
+    "n_pass": 12,
+    "n_total": 15,
+    "verdict": "incomplete"
+  },
+  "target": 0.8
+}
